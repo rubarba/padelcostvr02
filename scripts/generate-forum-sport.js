@@ -479,7 +479,7 @@ function toOffer(row) {
   const name = normalizeProductName(row.product_name, category);
   const brand = normalizeSpaces(row.brand_name || row.merchant_name || '');
   const sourceProductId = row.merchant_product_id || row.aw_product_id || null;
-  const url = firstNonEmpty(row.merchant_deep_link, row.aw_deep_link);
+  const url = firstNonEmpty(row.aw_deep_link, row.merchant_deep_link);
   if (!name || !url) return null;
 
   const offer = {

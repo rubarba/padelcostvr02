@@ -392,6 +392,10 @@ function toOffer(row) {
     ],
   };
 
+  const productName = normalizeText(offer.name);
+  // Mixed bundles should not be classified as individual accessories.
+  if (/\bpack\b/.test(productName) && /raquete|raqueta|pala|racket/.test(productName)) return null;
+  if (/\bchanclas?\b|\bflip.?flops?\b|\bchinelos?\b/.test(productName)) return null;
   if (category === 'acessorios') return offer;
   return isCoreCatalogProduct(offer) ? offer : null;
 }

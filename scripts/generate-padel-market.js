@@ -12,7 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const { parse } = require('csv-parse');
 const { normalizeProductName } = require('./name-normalization');
-const { isCoreCatalogProduct } = require('./category-rules');
+const { isCoreCatalogProduct, isCategoryIntruder } = require('./category-rules');
 
 const CONFIG = {
   feedUrl: process.env.PADEL_MARKET_FEED_URL || '',
@@ -419,6 +419,13 @@ function rowToOffer(row, id) {
     ],
   };
 
+  // Bundles cannot be compared to the price of an individual racket.
+  const productName = normalizeText(offer.name);
+  if (/[+]/.test(productName) && /\b(pala|raquete|raqueta|racket)\b/.test(productName)) return null;
+  if (offer.category === 'raquetes' && /\bpack\b|\bpacote\b/.test(productName)) return null;
+  // Flag tennis-only footwear conservatively until its suitability is verified.
+  if (offer.category === 'sapatilhas' && /\btennis\b|\btenis\b/.test(productName) && !/\bpadel\b/.test(productName)) return null;
+  if (isCategoryIntruder(offer, offer.category)) return null;
   if (isLegitPadelMarketRacket(offer)) return offer;
 
   return isCoreCatalogProduct(offer) ? offer : null;

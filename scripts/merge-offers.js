@@ -284,11 +284,13 @@ function consolidateDuplicateProducts(products) {
 }
 
 function findProductForDecision(products, id, name) {
-  const byId = products.find(product => String(product.id) === String(id));
-  if (byId) return byId;
-
   const normalizedName = normalizeText(name);
-  return products.find(product => normalizeText(product.name) === normalizedName) || null;
+  if (!normalizedName) return null;
+  const byId = products.find(product => String(product.id) === String(id));
+  if (byId && normalizeText(byId.name) === normalizedName) return byId;
+
+  const matches = products.filter(product => normalizeText(product.name) === normalizedName);
+  return matches.length === 1 ? matches[0] : null;
 }
 
 function applyManualDuplicateDecisions(products, decisions) {
@@ -626,6 +628,15 @@ function processOffers({
       if (matches.length === 1) {
         target = matches[0];
         if (target) counters.matchesBySignature += 1;
+      }
+    }
+
+    // Keep distinct identifiers apart, even when an MPN or a name is shared.
+    if (target) {
+      const sourceIds = [offer.ean, offer.productGTIN].map(normalizeIdentifier).filter(Boolean);
+      const targetIds = [target.ean, target.productGTIN].map(normalizeIdentifier).filter(Boolean);
+      if (sourceIds.length && targetIds.length && !sourceIds.some(id => targetIds.includes(id))) {
+        target = null;
       }
     }
 

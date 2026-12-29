@@ -1,0 +1,2 @@
+window.PADEL_VIEWS_ENDPOINT = 'https://dshmbnuczmethjjszfqe.supabase.co/functions/v1/product-views';
+window.PADEL_VIEWS_PUBLIC_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRzaG1ibnVjem1ldGhqanN6ZnFlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NzY2NjAsImV4cCI6MjExNDE1MjY2MH0.yGVpS8ktZTiiwrN2YvXyr_Tk8HfW_Lgj3INM1v1qw_s';

@@ -2060,6 +2060,9 @@
       line-height: 1.2;
     }
 
+    .product-views { margin: .15rem 0 .3rem; color: var(--text-soft); font-size: .78rem; }
+    .product-views i { margin-right: .25rem; }
+
     .modal-product-brand {
       font-size: 0.78rem;
       color: var(--accent);
@@ -4499,6 +4502,8 @@
 
 <script src="./data/products-data.js?v=20260708-feed-refresh"></script>
 <script src="./data/seo-pages-data.js?v=20260708-feed-refresh"></script>
+<script src="./views-config.js"></script>
+<script src="./product-views.js"></script>
 <script type="text/babel">
   const { useState, useEffect, useMemo, useRef } = React;
 
@@ -5306,6 +5311,7 @@
     const [cookieConsent, setCookieConsent] = useState(null);
     const [selectedProduct, setSelectedProduct] = useState(null);
     const [modalActive, setModalActive] = useState(false);
+    const [productViewCount, setProductViewCount] = useState(null);
     const [compareIds, setCompareIds] = useState([]);
     const [favoriteIds, setFavoriteIds] = useState([]);
     const [favoritesOpen, setFavoritesOpen] = useState(false);
@@ -5419,6 +5425,16 @@
         console.warn('Não foi possível guardar preferências de cookies.', error);
       }
     }, [cookieConsent, favoriteIds]);
+
+    useEffect(() => {
+      let active = true;
+      setProductViewCount(null);
+      if (!modalActive || !selectedProduct || cookieConsent !== 'accepted' || !window.PadelCostViews) return () => { active = false; };
+      const seoUrl = getSeoProductUrl(selectedProduct);
+      const key = seoUrl ? new URL(seoUrl, window.location.href).pathname : `product:${selectedProduct.category}:${selectedProduct.name}`;
+      window.PadelCostViews.track(key).then(count => { if (active) setProductViewCount(count); });
+      return () => { active = false; };
+    }, [modalActive, selectedProduct, cookieConsent]);
 
     const handleAcceptCookies = () => {
       setCookieConsent('accepted');
@@ -7415,6 +7431,7 @@
                   <div className="modal-product-info">
                     <div className="modal-product-brand">{selectedProduct.brand}</div>
                     <h2 className="modal-product-title">{selectedProduct.name}</h2>
+                    {productViewCount !== null && <p className="product-views"><i className="far fa-eye" aria-hidden="true"></i> {productViewCount.toLocaleString('pt-PT')} visualizações nos últimos 30 dias</p>}
                     <p className="modal-product-summary">{modalSummary}</p>
                     {modalSpecs.length > 0 && (
                       <div className="modal-specs">

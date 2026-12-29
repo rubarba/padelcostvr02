@@ -584,6 +584,7 @@ function layout({ title, description, canonicalPath, body, extraHead = '', pageC
   <meta name="description" content="${escapeAttr(description)}">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="${canonical}">
+  ${pageContext === 'product' ? '<script src="../views-config.js"></script><script defer src="../product-views.js"></script>' : ''}
   <meta property="og:title" content="${escapeAttr(title)}">
   <meta property="og:description" content="${escapeAttr(description)}">
   <meta property="og:type" content="website">
@@ -739,6 +740,7 @@ function layout({ title, description, canonicalPath, body, extraHead = '', pageC
     .product-image img { width:100%; aspect-ratio:1/1; object-fit:contain; }
     .product-info { padding:.2rem 0 0; }
     .product-info-head { display:block; }
+    .product-views { margin:.15rem 0 .4rem; color:#51627a; font-size:.78rem; }
     .product-brand { color:var(--blue); font-weight:700; text-transform:uppercase; letter-spacing:.06em; font-size:.78rem; margin-bottom:.3rem; }
     .brand-logo { min-height:92px; display:flex; justify-content:center; align-items:center; padding:.75rem; background:#fff; }
     .brand-logo img { max-width:260px; max-height:92px; object-fit:contain; }
@@ -1309,6 +1311,7 @@ function renderProductPage(product, allProducts = []) {
             <div class="product-info-head">
               ${product.brand ? `<div class="product-brand">${escapeHtml(product.brand)}</div>` : ''}
               <h1>${escapeHtml(title)}</h1>
+              <p class="product-views" data-product-views hidden></p>
               <p class="product-summary">${escapeHtml(summaryText)}</p>
               ${usefulSpecs.length ? `<div class="facts">${usefulSpecs.map(([key, value]) => `<div class="fact"><span class="spec-icon"><i class="fas ${escapeAttr(getSpecIconClass(key))}"></i></span><div><span>${escapeHtml(formatSpecLabel(key))}</span><strong>${escapeHtml(value)}</strong></div></div>`).join('')}</div>` : ''}
               <div class="product-description">
